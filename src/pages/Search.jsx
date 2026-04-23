@@ -2,15 +2,14 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Search as SearchIcon, ShoppingCart } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
+import Navbar from '../components/Navbar';
 
-// 1. Tambahkan fungsi auto-scan gambar
 const images = import.meta.glob('../assets/*.{png,jpg,jpeg,webp,svg}', { eager: true, as: 'url' });
 const getImg = (filename) => {
   const path = `../assets/${filename}`;
   return images[path] ? images[path] : ''; 
 };
 
-// 2. Samakan data produk dengan yang ada di Home/Detail agar ID-nya nyambung
 const allProducts = [
   { id: 1, title: '[Ready Stock] Glad2Glow Retinol Moisturizer Peach', price: 'Rp57.000', rating: 3.0, reviews: 120, image: 'h1.png' },
   { id: 2, title: 'Laguna Bronzer and After Glow Foundation', price: 'Rp243.309', rating: 4.5, reviews: 120, image: 'h2.png' },
@@ -20,7 +19,7 @@ const allProducts = [
 
 const Search = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate(); // Inisialisasi navigate
+  const navigate = useNavigate();
   
   const queryFromUrl = searchParams.get('q') || '';
   const [searchQuery, setSearchQuery] = useState(queryFromUrl);
@@ -42,9 +41,14 @@ const Search = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 max-w-[430px] mx-auto pb-6">
-      {/* HEADER */}
-      <header className="sticky top-0 z-40 bg-white px-4 py-3 flex items-center gap-3 shadow-sm border-b border-gray-100">
+    <div className="min-h-screen bg-gray-50 w-full pb-6">
+      {/* NAVBAR UNTUK DESKTOP */}
+      <div className="hidden md:block">
+        <Navbar />
+      </div>
+
+      {/* HEADER PENCARIAN UNTUK MOBILE */}
+      <header className="md:hidden sticky top-0 z-40 bg-white px-4 py-3 flex items-center gap-3 shadow-sm border-b border-gray-100">
         <button onClick={() => navigate('/')} className="p-1 -ml-1">
           <ChevronLeft className="w-6 h-6 text-blue-900" />
         </button>
@@ -68,13 +72,13 @@ const Search = () => {
       </header>
 
       {/* HASIL PENCARIAN */}
-      <div className="p-4">
-        <h2 className="text-sm font-medium text-gray-500 mb-4">
+      <main className="max-w-7xl mx-auto px-4 md:px-8 mt-4 md:mt-8">
+        <h2 className="text-sm md:text-lg font-medium text-gray-500 mb-4 md:mb-6">
           Hasil pencarian untuk "{queryFromUrl}"
         </h2>
 
         {filteredProducts.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-6">
             {filteredProducts.map((product) => (
               <ProductCard 
                 key={product.id}
@@ -83,7 +87,6 @@ const Search = () => {
                 price={product.price}
                 rating={product.rating}
                 reviews={product.reviews}
-                // 3. Tambahkan fungsi onClick untuk pindah ke detail
                 onClick={() => navigate(`/product/${product.id}`)}
               />
             ))}
@@ -93,7 +96,7 @@ const Search = () => {
             <p>Produk "{queryFromUrl}" tidak ditemukan.</p>
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 };
